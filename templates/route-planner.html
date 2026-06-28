@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Safe Route Planner - ARAN</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <style>
+        :root {
+            --red-1: #fdecf0;
+            --red-2: #e57d8b;
+            --red-3: #ee1c2b;
+            --red-4: #b60717;
+            --red-5: #7a0204;
+            --primary-gradient: linear-gradient(135deg, var(--red-3) 0%, var(--red-5) 100%);
+            --primary-color: var(--red-3);
+            --secondary-color: var(--red-4);
+            --danger-color: #ffffff;
+            --success-color: var(--red-2);
+            --warning-color: #ffc107;
+        }
+
+        body {
+            background: var(--primary-gradient);
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .navbar-toggler {
+            border: none;
+            box-shadow: none !important;
+        }
+
+        .brand-title {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            font-size: 1.8rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-decoration: none;
+        }
+
+        .route-card {
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+            border: none;
+            overflow: hidden;
+        }
+
+        .card-header-custom {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 1.5rem;
+        }
+
+        .card-header-custom h4 {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+        }
+
+        #map {
+            height: 400px;
+            border-radius: 15px;
+            margin-bottom: 1rem;
+        }
+
+        .leaflet-container {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .safety-score {
+            font-size: 2rem;
+            font-weight: bold;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .score-excellent {
+            color: #28a745;
+        }
+
+        .score-good {
+            color: #ffc107;
+        }
+
+        .score-poor {
+            color: var(--red-4);
+        }
+
+        .route-option {
+            border: 2px solid #f1c9c9;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #ffe6e6;
+        }
+
+        .route-option:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .route-option.selected {
+            border-color: var(--primary-color);
+            background: #ffecec;
+        }
+
+        .safe-place {
+            background: #fff3f3;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--success-color);
+        }
+
+        .nav-link-custom {
+            color: #6b0004;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link-custom:hover {
+            color: var(--primary-color);
+        }
+
+        .dropdown-menu {
+            border-radius: 10px;
+            border: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .step-item {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #f1c9c9;
+        }
+
+        .step-item:last-child {
+            border-bottom: none;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .heatmap-toggle {
+            border-radius: 999px;
+        }
+
+        .heat-zone {
+            border-radius: 14px;
+            padding: 1rem;
+            margin-bottom: 0.85rem;
+            border-left: 5px solid #ddd;
+            background: #fff7f7;
+        }
+
+        .heat-zone.safe {
+            border-left-color: #198754;
+        }
+
+        .heat-zone.caution {
+            border-left-color: #ffc107;
+        }
+
+        .heat-zone.risk {
+            border-left-color: #dc3545;
+        }
+
+        .heat-score {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+        }
+
+        .autocomplete-wrap {
+            position: relative;
+        }
+
+        .autocomplete-list {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            z-index: 1050;
+            background: #fff;
+            border: 1px solid #f1c9c9;
+            border-radius: 14px;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.12);
+            overflow: hidden;
+            display: none;
+            max-height: 280px;
+            overflow-y: auto;
+        }
+
+        .autocomplete-item {
+            padding: 0.85rem 1rem;
+            cursor: pointer;
+            border-bottom: 1px solid #f6dede;
+        }
+
+        .autocomplete-item:last-child {
+            border-bottom: none;
+        }
+
+        .autocomplete-item:hover,
+        .autocomplete-item.active {
+            background: #fff3f3;
+        }
+
+        .autocomplete-item strong {
+            display: block;
+            color: #7a0204;
+        }
+
+        .autocomplete-item small {
+            color: #6c757d;
+            display: block;
+            margin-top: 0.15rem;
+        }
+
+        .map-note {
+            background: #fff3cd;
+            color: #6f4e00;
+            border-radius: 12px;
+            padding: 0.85rem 1rem;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container">
+            <a class="navbar-brand brand-title" href="{{ url_for('home') }}">
+                <i class="fas fa-shield-alt"></i> ARAN
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#routeNav"
+                aria-controls="routeNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="routeNav">
+                <div class="navbar-nav ms-auto align-items-lg-center">
+                    <a class="nav-link nav-link-custom me-lg-3" href="{{ url_for('home') }}">
+                        <i class="fas fa-home me-1"></i> Dashboard
+                    </a>
+                    <a class="nav-link nav-link-custom me-lg-3" href="{{ url_for('profile') }}">
+                        <i class="fas fa-user-circle me-1"></i> My Profile
+                    </a>
+                    <a class="nav-link nav-link-custom me-lg-3" href="{{ url_for('whatsapp_setup') }}">
+                        <i class="fab fa-whatsapp me-1"></i> WhatsApp Setup
+                    </a>
+
+                    <div class="dropdown">
+                        <a class="nav-link nav-link-custom dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                            aria-expanded="false">
+                            <i class="fas fa-cog me-1"></i> Settings
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ url_for('settings') }}">
+                                    <i class="fas fa-info-circle me-2"></i> About App
+                                </a></li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li><a class="dropdown-item text-danger" href="{{ url_for('logout') }}">
+                                    <i class="fas fa-sign-out-alt me-2"></i> Logout
+                                </a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="route-card">
+                    <div class="card-header-custom">
+                        <h4><i class="fas fa-route me-2"></i> Safe Route Planner</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <p class="text-muted mb-3">
+                            Find the safest route to any destination using free map services without Google billing.
+                        </p>
+                        <div class="map-note">
+                            <i class="fas fa-circle-info me-2"></i>Type a destination and choose one of the suggestions to plan your route.
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-5">
+                                <div class="mb-3">
+                                    <label for="origin" class="form-label">
+                                        <i class="fas fa-location-arrow me-2 text-primary"></i>Start Location
+                                    </label>
+                                    <input type="text" class="form-control" id="origin"
+                                        placeholder="Your current location (auto-detected)" readonly>
+                                    <small class="text-muted" id="originCoords">Detecting location...</small>
+                                </div>
+                            </div>
+                            <div class="col-md-5">
+                                <div class="mb-3 autocomplete-wrap">
+                                    <label for="destination" class="form-label">
+                                        <i class="fas fa-map-marker-alt me-2 text-danger"></i>Destination
+                                    </label>
+                                    <input type="text" class="form-control" id="destination"
+                                        placeholder="Enter destination address or location" autocomplete="off">
+                                    <div id="destinationSuggestions" class="autocomplete-list"></div>
+                                    <small class="text-muted" id="destCoords"></small>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">&nbsp;</label>
+                                <button class="btn btn-primary w-100" onclick="findSafeRoute()" id="findRouteBtn">
+                                    <i class="fas fa-search me-2"></i>Find Route
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="route-card">
+                    <div class="card-header-custom">
+                        <h4><i class="fas fa-map me-2"></i> Route Map</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                            <div class="text-muted small">Overlay a zone-based safety view on top of the route map.</div>
+                            <button class="btn btn-outline-danger btn-sm heatmap-toggle" id="heatmapToggleBtn"
+                                onclick="toggleHeatmap()" disabled>
+                                <i class="fas fa-fire me-2"></i>Show Heatmap
+                            </button>
+                        </div>
+                        <div id="map"></div>
+                        <div id="routeDetails" style="display: none;">
+                            <h5>Route Instructions</h5>
+                            <div id="routeSteps" class="mt-3"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="route-card">
+                    <div class="card-header-custom">
+                        <h4><i class="fas fa-shield-alt me-2"></i> Safety Rating</h4>
+                    </div>
+                    <div class="card-body p-4 text-center">
+                        <div id="safetyScore" class="safety-score score-good">-</div>
+                        <p class="text-muted mb-3">Route Safety Score</p>
+                        <div id="safetyTips"></div>
+                    </div>
+                </div>
+
+                <div class="route-card">
+                    <div class="card-header-custom">
+                        <h4><i class="fas fa-route me-2"></i> Route Options</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div id="routeOptions">
+                            <p class="text-center text-muted">Select a destination to see route options</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="route-card">
+                    <div class="card-header-custom">
+                        <h4><i class="fas fa-star me-2"></i> Nearby Safe Places</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div id="safePlaces"></div>
+                    </div>
+                </div>
+
+                <div class="route-card">
+                    <div class="card-header-custom">
+                        <h4><i class="fas fa-fire me-2"></i> Safety Heatmap</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <p class="text-muted small mb-3" id="heatmapSummary">Find a route to generate a live risk view for this area.</p>
+                        <div id="heatmapZones">
+                            <p class="text-center text-muted mb-0">Heat zones will appear here after route analysis.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="https://cdn.jsdelivr.net/npm/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+    <script>
+        let map;
+        let currentLocation = { lat: 11.1271, lng: 78.6569 };
+        let currentRoutes = [];
+        let currentMarkers = [];
+        let currentRouteLine = null;
+        let currentLocationMarker = null;
+        let heatmapLayer = null;
+        let heatmapMarkers = [];
+        let heatmapVisible = false;
+        let currentHeatmapData = null;
+        let selectedDestinationPlace = null;
+        let suggestionItems = [];
+        let suggestionIndex = -1;
+        let searchTimer = null;
+
+        function initMap() {
+            map = L.map('map', { zoomControl: true }).setView([currentLocation.lat, currentLocation.lng], 10);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors',
+                maxZoom: 19
+            }).addTo(map);
+
+            setupDestinationAutocomplete();
+            detectCurrentLocation();
+            loadSafePlaces();
+        }
+
+        function detectCurrentLocation() {
+            if (!navigator.geolocation) {
+                document.getElementById('originCoords').textContent = 'Unable to detect location on this browser.';
+                renderCurrentLocationMarker();
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    currentLocation = {
+                        lat: position.coords.latitude,
+                        lng: position.coords.longitude
+                    };
+
+                    document.getElementById('origin').value = 'Current Location';
+                    document.getElementById('originCoords').textContent =
+                        `Location: ${currentLocation.lat.toFixed(4)}, ${currentLocation.lng.toFixed(4)}`;
+
+                    map.setView([currentLocation.lat, currentLocation.lng], 13);
+                    renderCurrentLocationMarker();
+                },
+                () => {
+                    document.getElementById('origin').value = 'Current Location';
+                    document.getElementById('originCoords').textContent = 'Unable to detect location. Using default map view.';
+                    renderCurrentLocationMarker();
+                }
+            );
+        }
+
+        function renderCurrentLocationMarker() {
+            if (currentLocationMarker) {
+                currentLocationMarker.setLatLng([currentLocation.lat, currentLocation.lng]);
+                return;
+            }
+
+            currentLocationMarker = L.circleMarker([currentLocation.lat, currentLocation.lng], {
+                radius: 9,
+                color: '#1d4ed8',
+                fillColor: '#3b82f6',
+                fillOpacity: 0.95,
+                weight: 2
+            }).addTo(map).bindPopup('Your current location');
+        }
+
+        function setupDestinationAutocomplete() {
+            const input = document.getElementById('destination');
+            const suggestionsBox = document.getElementById('destinationSuggestions');
+
+            input.addEventListener('input', () => {
+                selectedDestinationPlace = null;
+                document.getElementById('destCoords').textContent = '';
+                suggestionIndex = -1;
+                clearTimeout(searchTimer);
+
+                const query = input.value.trim();
+                if (query.length < 2) {
+                    hideSuggestions();
+                    return;
+                }
+
+                searchTimer = setTimeout(() => searchDestinations(query), 250);
+            });
+
+            input.addEventListener('keydown', (event) => {
+                if (!suggestionItems.length || suggestionsBox.style.display === 'none') {
+                    return;
+                }
+
+                if (event.key === 'ArrowDown') {
+                    event.preventDefault();
+                    suggestionIndex = Math.min(suggestionIndex + 1, suggestionItems.length - 1);
+                    renderSuggestions(suggestionItems);
+                } else if (event.key === 'ArrowUp') {
+                    event.preventDefault();
+                    suggestionIndex = Math.max(suggestionIndex - 1, 0);
+                    renderSuggestions(suggestionItems);
+                } else if (event.key === 'Enter' && suggestionIndex >= 0) {
+                    event.preventDefault();
+                    selectDestination(suggestionItems[suggestionIndex]);
+                } else if (event.key === 'Escape') {
+                    hideSuggestions();
+                }
+            });
+
+            document.addEventListener('click', (event) => {
+                if (!suggestionsBox.contains(event.target) && event.target !== input) {
+                    hideSuggestions();
+                }
+            });
+        }
+
+        async function searchDestinations(query) {
+            try {
+                suggestionItems = await fetchDestinationResults(query);
+                suggestionIndex = suggestionItems.length ? 0 : -1;
+                renderSuggestions(suggestionItems);
+            } catch (error) {
+                suggestionItems = [];
+                renderSuggestionMessage(
+                    'Search unavailable',
+                    error.message || 'Could not load destination suggestions right now.'
+                );
+                console.error('Destination lookup failed:', error);
+            }
+        }
+
+        async function fetchDestinationResults(query) {
+            const backendResponse = await fetch(`/api/search_destination?q=${encodeURIComponent(query)}`);
+            const backendData = await backendResponse.json();
+
+            if (backendData.status === 'success') {
+                return backendData.results || [];
+            }
+
+            console.warn('Backend destination lookup failed, trying browser fallback:', backendData.message);
+            return fetchDestinationResultsDirect(query);
+        }
+
+        async function fetchDestinationResultsDirect(query) {
+            const fallbackUrl = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=in&q=${encodeURIComponent(query)}`;
+            const response = await fetch(fallbackUrl, {
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error('Destination service is temporarily unavailable.');
+            }
+
+            const items = await response.json();
+            return items.map((item) => ({
+                name: (item.display_name || '').split(',')[0],
+                formatted_address: item.display_name,
+                place_id: item.place_id,
+                location: {
+                    lat: Number(item.lat),
+                    lng: Number(item.lon)
+                }
+            }));
+        }
+
+        function renderSuggestions(results) {
+            if (!results.length) {
+                renderSuggestionMessage('No matches found', 'Try a longer place name or nearby landmark.');
+                return;
+            }
+
+            const suggestionsBox = document.getElementById('destinationSuggestions');
+            suggestionsBox.innerHTML = results.map((item, index) => `
+                <div class="autocomplete-item ${index === suggestionIndex ? 'active' : ''}" onclick="selectDestinationByIndex(${index})">
+                    <strong>${escapeHtml(item.name || item.formatted_address)}</strong>
+                    <small>${escapeHtml(item.formatted_address)}</small>
+                </div>
+            `).join('');
+            suggestionsBox.style.display = 'block';
+        }
+
+        function renderSuggestionMessage(title, message) {
+            const suggestionsBox = document.getElementById('destinationSuggestions');
+            suggestionsBox.innerHTML = `
+                <div class="autocomplete-item">
+                    <strong>${escapeHtml(title)}</strong>
+                    <small>${escapeHtml(message)}</small>
+                </div>
+            `;
+            suggestionsBox.style.display = 'block';
+        }
+
+        function hideSuggestions() {
+            document.getElementById('destinationSuggestions').style.display = 'none';
+        }
+
+        function selectDestinationByIndex(index) {
+            if (!suggestionItems[index]) {
+                return;
+            }
+            selectDestination(suggestionItems[index]);
+        }
+
+        function selectDestination(place) {
+            selectedDestinationPlace = place;
+            document.getElementById('destination').value = place.formatted_address;
+            document.getElementById('destCoords').textContent =
+                `Location: ${place.location.lat.toFixed(4)}, ${place.location.lng.toFixed(4)}`;
+            hideSuggestions();
+        }
+
+        async function resolveDestinationSelection() {
+            if (selectedDestinationPlace) {
+                return selectedDestinationPlace;
+            }
+
+            const typedDestination = document.getElementById('destination').value.trim();
+            if (!typedDestination) {
+                throw new Error('Please enter a destination.');
+            }
+
+            const results = await fetchDestinationResults(typedDestination);
+            if (!results.length) {
+                throw new Error('Destination not found. Please choose from the dropdown suggestions.');
+            }
+
+            selectDestination(results[0]);
+            return results[0];
+        }
+
+        function clearMarkers() {
+            currentMarkers.forEach((marker) => marker.remove());
+            currentMarkers = [];
+        }
+
+        function clearRouteLine() {
+            if (currentRouteLine) {
+                currentRouteLine.remove();
+                currentRouteLine = null;
+            }
+        }
+
+        function clearHeatmap() {
+            if (heatmapLayer) {
+                heatmapLayer.remove();
+                heatmapLayer = null;
+            }
+
+            heatmapMarkers.forEach((marker) => marker.remove());
+            heatmapMarkers = [];
+            heatmapVisible = false;
+            updateHeatmapToggle();
+        }
+
+        async function findSafeRoute() {
+            const findRouteBtn = document.getElementById('findRouteBtn');
+            if (!currentLocation || currentLocation.lat === undefined) {
+                showToast('Could not detect your location yet. Please allow location access and try again.', 'error');
+                return;
+            }
+
+            findRouteBtn.innerHTML = '<div class="loading-spinner me-2"></div> Finding Route...';
+            findRouteBtn.disabled = true;
+
+            document.getElementById('routeOptions').innerHTML =
+                '<p class="text-center text-muted"><i class="fas fa-spinner fa-spin me-2"></i>Finding safest route...</p>';
+            document.getElementById('safetyScore').textContent = '-';
+            document.getElementById('safetyTips').innerHTML = '';
+            document.getElementById('routeDetails').style.display = 'none';
+            document.getElementById('heatmapSummary').textContent = 'Analyzing area safety signals...';
+            document.getElementById('heatmapZones').innerHTML =
+                '<p class="text-center text-muted"><i class="fas fa-spinner fa-spin me-2"></i>Building safety heatmap...</p>';
+
+            clearMarkers();
+            clearRouteLine();
+            clearHeatmap();
+
+            try {
+                const destination = await resolveDestinationSelection();
+
+                const response = await fetch('/api/get_open_route', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        userLocation: currentLocation,
+                        destination: destination.formatted_address,
+                        destinationLocation: destination.location
+                    })
+                });
+
+                const data = await response.json();
+                if (data.status !== 'success' || !data.routes || !data.routes.length) {
+                    throw new Error(data.message || 'Unable to find a route right now.');
+                }
+
+                currentRoutes = data.routes;
+                displayRouteInfo(currentRoutes[0]);
+                displayRouteOptions(currentRoutes);
+                drawRouteOnMap(currentRoutes[0]);
+                loadSafetyHeatmap(currentLocation, destination.location);
+            } catch (error) {
+                console.error('Route planner error:', error);
+                document.getElementById('routeOptions').innerHTML =
+                    `<p class="text-center text-danger"><i class="fas fa-exclamation-circle me-2"></i>${escapeHtml(error.message || 'Failed to find a route.')}</p>`;
+                showToast(error.message || 'Failed to find a route.', 'error');
+            } finally {
+                findRouteBtn.innerHTML = '<i class="fas fa-search me-2"></i>Find Route';
+                findRouteBtn.disabled = false;
+            }
+        }
+
+        function drawRouteOnMap(route) {
+            clearRouteLine();
+            clearMarkers();
+            renderCurrentLocationMarker();
+
+            const path = (route.path || []).map((point) => [point.lat, point.lng]);
+            if (!path.length) {
+                return;
+            }
+
+            currentRouteLine = L.polyline(path, {
+                color: '#2563eb',
+                weight: 6,
+                opacity: 0.85
+            }).addTo(map);
+
+            const destinationMarker = L.circleMarker([route.end_location.lat, route.end_location.lng], {
+                radius: 9,
+                color: '#b91c1c',
+                fillColor: '#ef4444',
+                fillOpacity: 0.95,
+                weight: 2
+            }).addTo(map).bindPopup(route.end_address);
+
+            currentMarkers.push(destinationMarker);
+            map.fitBounds(currentRouteLine.getBounds(), {
+                padding: [30, 30]
+            });
+        }
+
+        function displayRouteInfo(route) {
+            document.getElementById('destination').value = route.end_address;
+            document.getElementById('destCoords').textContent =
+                `Location: ${route.end_location.lat.toFixed(4)}, ${route.end_location.lng.toFixed(4)}`;
+
+            const scoreElement = document.getElementById('safetyScore');
+            scoreElement.textContent = `${route.safety_score}/100`;
+
+            if (route.safety_score >= 80) {
+                scoreElement.className = 'safety-score score-excellent';
+            } else if (route.safety_score >= 60) {
+                scoreElement.className = 'safety-score score-good';
+            } else {
+                scoreElement.className = 'safety-score score-poor';
+            }
+
+            const safetyTips = generateSafetyTips(route);
+            document.getElementById('safetyTips').innerHTML = safetyTips.map((tip) => `
+                <div class="alert alert-info alert-sm mb-2">
+                    <i class="fas fa-info-circle me-2"></i>${escapeHtml(tip)}
+                </div>
+            `).join('');
+
+            document.getElementById('routeSteps').innerHTML = route.steps.map((step, index) => `
+                <div class="step-item">
+                    <div class="d-flex">
+                        <span class="badge bg-primary me-3">${index + 1}</span>
+                        <div>
+                            <strong>${escapeHtml(step.instruction)}</strong>
+                            <div class="text-muted small">
+                                <i class="fas fa-road me-1"></i> ${escapeHtml(step.distance)} •
+                                <i class="fas fa-clock me-1"></i> ${escapeHtml(step.duration)}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('routeDetails').style.display = 'block';
+        }
+
+        function displayRouteOptions(routes) {
+            document.getElementById('routeOptions').innerHTML = routes.map((route, index) => {
+                let scoreClass = 'score-good';
+                if (route.safety_score >= 80) {
+                    scoreClass = 'score-excellent';
+                } else if (route.safety_score < 60) {
+                    scoreClass = 'score-poor';
+                }
+
+                return `
+                    <div class="route-option ${index === 0 ? 'selected' : ''}" onclick="selectRoute(${index}, event)">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="mb-0">${escapeHtml(route.summary)}</h6>
+                            <span class="${scoreClass}">${route.safety_score}/100</span>
+                        </div>
+                        <div class="text-muted small">
+                            <i class="fas fa-road me-1"></i> ${escapeHtml(route.distance.text)} •
+                            <i class="fas fa-clock me-1"></i> ${escapeHtml(route.duration.text)}
+                        </div>
+                        <div class="mt-2">
+                            <small class="text-muted">Current Location to ${escapeHtml(route.end_address.split(',')[0])}</small>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectRoute(routeIndex, event) {
+            document.querySelectorAll('.route-option').forEach((option) => option.classList.remove('selected'));
+            if (event && event.currentTarget) {
+                event.currentTarget.classList.add('selected');
+            }
+
+            const route = currentRoutes[routeIndex];
+            if (!route) {
+                return;
+            }
+
+            displayRouteInfo(route);
+            drawRouteOnMap(route);
+            loadSafetyHeatmap(currentLocation, route.end_location);
+            showToast(`Switched to ${route.summary}`);
+        }
+
+        function generateSafetyTips(route) {
+            const tips = [];
+
+            if (route.safety_score >= 80) {
+                tips.push('This route favors direct and well-connected roads.');
+            } else if (route.safety_score >= 60) {
+                tips.push('This route looks balanced, but stay on main roads when possible.');
+            } else {
+                tips.push('This route needs extra caution. Consider traveling with someone if possible.');
+            }
+
+            if (route.duration.value > 7200) {
+                tips.push('Long journey. Plan breaks and keep emergency contacts updated.');
+            } else if (route.duration.value > 3600) {
+                tips.push('Medium journey. Stay alert and avoid isolated stops.');
+            }
+
+            if (route.distance.value > 100000) {
+                tips.push('Long distance travel. Check fuel, battery, and phone charge before leaving.');
+            }
+
+            tips.push('Share your live location with trusted contacts.');
+            tips.push('Keep your phone charged and easy to access.');
+            return tips;
+        }
+
+        function loadSafetyHeatmap(origin, destination) {
+            fetch('/api/get_safety_heatmap', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ origin, destination })
+            })
+                .then((response) => response.json())
+                .then((data) => {
+                    if (data.status !== 'success') {
+                        throw new Error(data.message || 'Unable to generate heatmap');
+                    }
+
+                    currentHeatmapData = data;
+                    renderHeatmapZones(data);
+                    buildHeatmapLayer(data.hotspots);
+                    document.getElementById('heatmapSummary').textContent =
+                        `${data.summary} Generated at ${data.generated_at}.`;
+                    updateHeatmapToggle();
+                })
+                .catch((error) => {
+                    currentHeatmapData = null;
+                    document.getElementById('heatmapSummary').textContent = 'Could not generate the heatmap right now.';
+                    document.getElementById('heatmapZones').innerHTML =
+                        `<p class="text-danger small mb-0">${escapeHtml(error.message)}</p>`;
+                    updateHeatmapToggle();
+                });
+        }
+
+        function renderHeatmapZones(data) {
+            document.getElementById('heatmapZones').innerHTML = data.hotspots.map((spot) => `
+                <div class="heat-zone ${spot.category}">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <h6 class="mb-1">${escapeHtml(spot.name)}</h6>
+                            <div class="small text-muted text-capitalize">${escapeHtml(spot.category)} zone</div>
+                        </div>
+                        <div class="heat-score">${spot.risk_score}/100</div>
+                    </div>
+                    <div class="small">${escapeHtml(spot.reason)}</div>
+                </div>
+            `).join('');
+        }
+
+        function buildHeatmapLayer(hotspots) {
+            clearHeatmap();
+
+            heatmapLayer = L.heatLayer(hotspots.map((spot) => [
+                spot.lat,
+                spot.lng,
+                Math.max(0.2, Math.min(1, spot.intensity || 0.5))
+            ]), {
+                radius: 30,
+                blur: 22,
+                maxZoom: 16,
+                gradient: {
+                    0.2: '#198754',
+                    0.55: '#ffc107',
+                    0.9: '#dc3545'
+                }
+            });
+
+            heatmapMarkers = hotspots.map((spot) => {
+                const color = spot.category === 'risk' ? '#dc3545' : (spot.category === 'caution' ? '#ffc107' : '#198754');
+                return L.circleMarker([spot.lat, spot.lng], {
+                    radius: 8,
+                    color: '#ffffff',
+                    weight: 2,
+                    fillColor: color,
+                    fillOpacity: 0.95
+                }).bindPopup(`<strong>${escapeHtml(spot.name)}</strong><br>${escapeHtml(spot.reason)}<br>Risk score: ${spot.risk_score}/100`);
+            });
+        }
+
+        function toggleHeatmap() {
+            if (!currentHeatmapData) {
+                return;
+            }
+
+            heatmapVisible = !heatmapVisible;
+            if (heatmapVisible) {
+                if (heatmapLayer) {
+                    heatmapLayer.addTo(map);
+                }
+                heatmapMarkers.forEach((marker) => marker.addTo(map));
+            } else {
+                if (heatmapLayer) {
+                    heatmapLayer.remove();
+                }
+                heatmapMarkers.forEach((marker) => marker.remove());
+            }
+
+            updateHeatmapToggle();
+        }
+
+        function updateHeatmapToggle() {
+            const button = document.getElementById('heatmapToggleBtn');
+            if (!currentHeatmapData) {
+                button.innerHTML = '<i class="fas fa-fire me-2"></i>Show Heatmap';
+                button.disabled = true;
+                return;
+            }
+
+            button.disabled = false;
+            button.innerHTML = heatmapVisible
+                ? '<i class="fas fa-eye-slash me-2"></i>Hide Heatmap'
+                : '<i class="fas fa-fire me-2"></i>Show Heatmap';
+        }
+
+        function loadSafePlaces() {
+            fetch('/api/get_nearby_safe_places')
+                .then((response) => response.json())
+                .then((places) => {
+                    document.getElementById('safePlaces').innerHTML = places.map((place) => `
+                        <div class="safe-place">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="mb-1">
+                                        <i class="fas fa-${getPlaceIcon(place.type)} me-2 text-${getPlaceColor(place.type)}"></i>
+                                        ${escapeHtml(place.name)}
+                                    </h6>
+                                    <p class="text-muted small mb-1">${escapeHtml(place.address)}</p>
+                                    <p class="text-muted small mb-0">
+                                        <i class="fas fa-walking me-1"></i> ${escapeHtml(place.distance)} away
+                                    </p>
+                                </div>
+                                <button class="btn btn-sm btn-outline-primary" onclick="callPlace('${place.phone}')">
+                                    <i class="fas fa-phone"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+                })
+                .catch((error) => {
+                    console.error('Error loading safe places:', error);
+                });
+        }
+
+        function getPlaceIcon(type) {
+            const icons = {
+                police: 'shield-alt',
+                pharmacy: 'pills',
+                cafe: 'coffee',
+                mall: 'shopping-cart',
+                hospital: 'hospital'
+            };
+            return icons[type] || 'map-marker-alt';
+        }
+
+        function getPlaceColor(type) {
+            const colors = {
+                police: 'primary',
+                pharmacy: 'success',
+                cafe: 'warning',
+                mall: 'info',
+                hospital: 'danger'
+            };
+            return colors[type] || 'secondary';
+        }
+
+        function callPlace(phone) {
+            alert(`Calling ${phone}...\n\nIn a real app, this would dial the number.`);
+        }
+
+        function showToast(message, type = 'success') {
+            const existingToasts = document.querySelectorAll('.custom-toast');
+            existingToasts.forEach((toast) => toast.remove());
+
+            const toast = document.createElement('div');
+            toast.className = `custom-toast alert alert-${type === 'error' ? 'danger' : 'success'} position-fixed`;
+            toast.style.cssText = `
+                top: 20px;
+                right: 20px;
+                z-index: 1100;
+                min-width: 260px;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            `;
+            toast.innerHTML = `
+                <div class="d-flex justify-content-between align-items-center">
+                    <span>${escapeHtml(message)}</span>
+                    <button type="button" class="btn-close" onclick="this.parentElement.parentElement.remove()"></button>
+                </div>
+            `;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.remove();
+                }
+            }, 3000);
+        }
+
+        function escapeHtml(value) {
+            return String(value || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        document.addEventListener('DOMContentLoaded', initMap);
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

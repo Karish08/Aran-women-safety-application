@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARAN - Women Safety Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --red-1: #FDECEC;
+            --red-2: #E57D8B;
+            --red-3: #EE1C2B;
+            --red-4: #B60717;
+            --red-5: #7A0204;
+            --primary-gradient: linear-gradient(135deg, var(--red-3) 0%, var(--red-5) 100%);
+            --primary-color: var(--red-3);
+            --secondary-color: var(--red-4);
+            --danger-color: #ffffff;
+            --success-color: var(--red-2);
+            --warning-color: #ffc107;
+        }
+
+        body {
+            background: var(--primary-gradient);
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .navbar-toggler {
+            border: none;
+            box-shadow: none !important;
+        }
+
+        .mobile-nav {
+            width: 100%;
+        }
+
+        .brand-title {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            font-size: 1.8rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-decoration: none;
+        }
+
+        .dashboard-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+            border: none;
+            overflow: hidden;
+        }
+
+        .card-header-custom {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 1.5rem;
+        }
+
+        .card-header-custom h4 {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+        }
+
+        .sos-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 280px;
+            background: linear-gradient(135deg, var(--red-2), var(--red-4));
+            border-radius: 20px;
+            margin: 1rem;
+            position: relative;
+        }
+
+        .sos-button {
+            background: var(--red-4);
+            border: none;
+            border-radius: 50%;
+            width: 180px;
+            height: 180px;
+            cursor: pointer;
+            position: relative;
+            box-shadow: 0 0 0 rgba(128, 0, 0, 0.4);
+            animation: pulse 2s infinite;
+            transition: all 0.3s ease;
+            color: var(--danger-color);
+            font-family: 'Poppins', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        .sos-button:active {
+            transform: scale(0.95);
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7); }
+            70% { box-shadow: 0 0 0 30px rgba(255, 255, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+        }
+
+        .quick-action {
+            background: white;
+            border: 2px solid #f8f9fa;
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            height: 100%;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .quick-action:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(238, 28, 43, 0.25);
+            border-color: var(--red-3);
+            color: inherit;
+        }
+
+        .action-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .emergency-contact {
+            background: var(--red-1);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: left;
+            border-left: 4px solid var(--red-3);
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+
+        .emergency-contact:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .contact-icon {
+            font-size: 2.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .contact-number {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.15rem;
+            color: var(--red-4);
+            margin-bottom: 0.6rem;
+        }
+
+        .contact-description {
+            color: #4f4f4f;
+            font-size: 0.95rem;
+            margin-bottom: 0.45rem;
+        }
+
+        .contact-use {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 0;
+        }
+
+        .user-welcome {
+            background: var(--primary-gradient);
+            color: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .welcome-text {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .sub-text {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .stats-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            border-left: 4px solid var(--red-2);
+        }
+
+        .stat-number {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--red-4);
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .nav-link-custom {
+            color: #555;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link-custom:hover {
+            color: var(--red-3);
+        }
+
+        .dropdown-menu {
+            border-radius: 10px;
+            border: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .dropdown-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .location-modal .location-text {
+            background: #fbe9e9;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            font-family: monospace;
+            cursor: pointer;
+            border: 2px dashed var(--red-2);
+            transition: all 0.3s ease;
+            position: relative;
+            word-break: break-word;
+        }
+
+        .location-modal .location-text:hover {
+            background: var(--red-1);
+            border-color: var(--red-3);
+        }
+
+        .location-modal .location-text.copied {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+
+        .copy-indicator {
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            font-size: 0.8rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .location-text.copied .copy-indicator {
+            opacity: 1;
+        }
+
+        .checkin-banner {
+            display: none;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            padding: 1rem 1.25rem;
+            margin-top: 1.5rem;
+        }
+
+        .checkin-banner.active {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .journey-banner {
+            display: none;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 16px;
+            padding: 1rem 1.25rem;
+            margin-top: 1rem;
+        }
+
+        .journey-banner.active {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .checkin-countdown {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.35rem;
+        }
+
+        .fake-call-screen .modal-content {
+            border-radius: 28px;
+            overflow: hidden;
+            border: none;
+            background: linear-gradient(180deg, #10151f 0%, #1f2d3d 100%);
+            color: #fff;
+        }
+
+        .incoming-call {
+            min-height: 520px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-align: center;
+            padding: 2.5rem 1.5rem 2rem;
+        }
+
+        .caller-avatar {
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            background: rgba(255, 255, 255, 0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .call-actions {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .call-btn {
+            width: 74px;
+            height: 74px;
+            border-radius: 50%;
+            border: none;
+            color: #fff;
+            font-size: 1.2rem;
+        }
+
+        .btn-answer {
+            background: #20bf55;
+        }
+
+        .btn-decline {
+            background: #eb4d4b;
+        }
+
+        .active-checkin-card {
+            background: linear-gradient(135deg, #fff7f7 0%, #ffe8eb 100%);
+            border: 1px solid #f5c2c7;
+            border-radius: 16px;
+            padding: 1rem;
+        }
+
+        .feature-chip {
+            background: #fff6f6;
+            border: 1px solid #f4c2c7;
+            border-radius: 14px;
+            padding: 1rem;
+            height: 100%;
+        }
+
+        .recording-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #dc3545;
+            display: inline-block;
+            margin-right: 0.5rem;
+            animation: pulse 1.2s infinite;
+        }
+
+        .status-list {
+            max-height: 220px;
+            overflow-y: auto;
+        }
+
+        @media (max-width: 768px) {
+            .checkin-banner.active {
+                align-items: flex-start;
+            }
+
+            .call-actions {
+                gap: 1.5rem;
+            }
+
+            .mobile-nav .nav-link,
+            .mobile-nav .dropdown-toggle {
+                padding: 0.7rem 0;
+            }
+
+            .user-welcome .text-end {
+                text-align: left !important;
+                margin-top: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container">
+            <a class="navbar-brand brand-title" href="{{ url_for('home') }}">
+                <i class="fas fa-shield-alt"></i> ARAN
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNav">
+                <div class="navbar-nav ms-auto align-items-lg-center mobile-nav">
+                    <a class="nav-link nav-link-custom me-lg-3" href="{{ url_for('profile') }}">
+                        <i class="fas fa-user-circle me-1"></i> My Profile
+                    </a>
+                    <a class="nav-link nav-link-custom me-lg-3" href="{{ url_for('route_planner') }}">
+                        <i class="fas fa-route me-1"></i> Route Planner
+                    </a>
+                    <a class="nav-link nav-link-custom me-lg-3" href="{{ url_for('whatsapp_setup') }}">
+                        <i class="fab fa-whatsapp me-1"></i> WhatsApp Setup
+                    </a>
+                    <div class="dropdown">
+                        <a class="nav-link nav-link-custom dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                            aria-expanded="false">
+                            <i class="fas fa-cog me-1"></i> Settings
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ url_for('settings') }}">
+                                    <i class="fas fa-info-circle me-2"></i> About App
+                                </a></li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li><a class="dropdown-item text-danger" href="{{ url_for('logout') }}">
+                                    <i class="fas fa-sign-out-alt me-2"></i> Logout
+                                </a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="user-welcome">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <div class="welcome-text">Welcome, <span id="userName">User</span>!</div>
+                    <div class="sub-text">Your safety is our priority. Stay protected with Aran's emergency features.</div>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="stats-card d-inline-block">
+                        <div class="stat-number">100%</div>
+                        <div class="stat-label">Safety Ready</div>
+                    </div>
+                </div>
+            </div>
+            <div class="checkin-banner" id="checkinBanner">
+                <div>
+                    <div class="fw-semibold">Check-In Timer Active</div>
+                    <div class="small opacity-75" id="checkinNoteText">You asked ARAN to watch your time.</div>
+                </div>
+                <div class="checkin-countdown" id="checkinCountdown">00:00</div>
+                <button class="btn btn-light btn-sm" onclick="confirmCheckIn()">I'm Safe</button>
+            </div>
+            <div class="journey-banner" id="journeyBanner">
+                <div>
+                    <div class="fw-semibold">Journey Sharing Active</div>
+                    <div class="small opacity-75" id="journeyDestinationText">Trusted contacts are watching this journey.</div>
+                </div>
+                <div class="checkin-countdown" id="journeyCountdown">00:00</div>
+                <button class="btn btn-light btn-sm" onclick="completeJourney()">Reached Safely</button>
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-header-custom">
+                <h4><i class="fas fa-bell me-2"></i> Emergency SOS</h4>
+            </div>
+            <div class="card-body p-4">
+                <div class="sos-container">
+                    <button class="sos-button" id="sosButton" onclick="triggerSOS()">SOS</button>
+                </div>
+                <p class="text-center text-muted mt-3 mb-0">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Press in emergency. A 5-second danger countdown will begin before alerts are sent.
+                </p>
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-header-custom">
+                <h4><i class="fas fa-bolt me-2"></i> Quick Actions</h4>
+            </div>
+            <div class="card-body p-4">
+                <div class="row">
+                    <div class="col-lg-3 col-md-6 col-6 mb-3">
+                        <a class="quick-action" onclick="shareLocation()">
+                            <div class="action-icon"><i class="fas fa-location-arrow"></i></div>
+                            <div class="action-text">
+                                <strong>Share Location</strong>
+                                <p class="text-muted mb-0 small">Share your current location</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-lg-3 col-md-6 col-6 mb-3">
+                        <a class="quick-action" href="{{ url_for('route_planner') }}">
+                            <div class="action-icon"><i class="fas fa-route"></i></div>
+                            <div class="action-text">
+                                <strong>Safe Route</strong>
+                                <p class="text-muted mb-0 small">Plan safest path</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-lg-3 col-md-6 col-6 mb-3">
+                        <a class="quick-action" onclick="openCheckInModal()">
+                            <div class="action-icon"><i class="fas fa-hourglass-half"></i></div>
+                            <div class="action-text">
+                                <strong>Check-In Timer</strong>
+                                <p class="text-muted mb-0 small">Auto-alert if you miss check-in</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-lg-3 col-md-6 col-6 mb-3">
+                        <a class="quick-action" onclick="openJourneyModal()">
+                            <div class="action-icon"><i class="fas fa-person-walking"></i></div>
+                            <div class="action-text">
+                                <strong>Journey Sharing</strong>
+                                <p class="text-muted mb-0 small">Share trip and arrival status</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-lg-3 col-md-6 col-6 mb-3">
+                        <a class="quick-action" onclick="showFakeCall()">
+                            <div class="action-icon"><i class="fas fa-phone-volume"></i></div>
+                            <div class="action-text">
+                                <strong>Fake Call</strong>
+                                <p class="text-muted mb-0 small">Trigger a discreet escape screen</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-lg-3 col-md-6 col-6 mb-3">
+                        <a class="quick-action" onclick="toggleShakeSOS()">
+                            <div class="action-icon"><i class="fas fa-mobile-screen-button"></i></div>
+                            <div class="action-text">
+                                <strong>Shake to SOS</strong>
+                                <p class="text-muted mb-0 small" id="shakeStatusLabel">Enable motion trigger</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-lg-3 col-md-6 col-6 mb-3">
+                        <a class="quick-action" onclick="openVoiceEvidenceModal()">
+                            <div class="action-icon"><i class="fas fa-microphone-lines"></i></div>
+                            <div class="action-text">
+                                <strong>Voice Evidence</strong>
+                                <p class="text-muted mb-0 small">Record emergency audio proof</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-lg-3 col-md-6 col-6 mb-3">
+                        <a class="quick-action" onclick="openChecklistModal()">
+                            <div class="action-icon"><i class="fas fa-notes-medical"></i></div>
+                            <div class="action-text">
+                                <strong>Checklist Card</strong>
+                                <p class="text-muted mb-0 small">Medical and contact essentials</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-lg-3 col-md-6 col-6 mb-3">
+                        <a class="quick-action" onclick="openAlertStatusModal()">
+                            <div class="action-icon"><i class="fas fa-user-check"></i></div>
+                            <div class="action-text">
+                                <strong>Alert Status</strong>
+                                <p class="text-muted mb-0 small">See trusted-contact delivery</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="row mt-1">
+                    <div class="col-lg-6 mb-3">
+                        <div class="active-checkin-card">
+                            <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+                                <div>
+                                    <div class="fw-semibold text-danger">Missed Check-In Protection</div>
+                                    <div class="small text-muted">Set a timer before travel. If you do not confirm safety, ARAN will alert trusted contacts on WhatsApp.</div>
+                                </div>
+                                <button class="btn btn-outline-danger btn-sm" onclick="openCheckInModal()">Start Timer</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 mb-3">
+                        <div class="active-checkin-card">
+                            <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+                                <div>
+                                    <div class="fw-semibold text-danger">Quick Escape Mode</div>
+                                    <div class="small text-muted">Show a realistic incoming call, then jump into a neutral notes screen if you need to exit the page quickly.</div>
+                                </div>
+                                <button class="btn btn-outline-danger btn-sm" onclick="goToFocusMode()">Open Safe Screen</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 mb-3">
+                        <div class="active-checkin-card">
+                            <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+                                <div>
+                                    <div class="fw-semibold text-danger">Journey Sharing Mode</div>
+                                    <div class="small text-muted">Start a trip, share the destination with trusted contacts, and send an alert if you do not mark arrival safely.</div>
+                                </div>
+                                <button class="btn btn-outline-danger btn-sm" onclick="openJourneyModal()">Start Journey</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-8">
+                <div class="dashboard-card">
+                    <div class="card-header-custom">
+                        <h4><i class="fas fa-address-book me-2"></i> Emergency Contacts</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row">
+                            <div class="col-md-6 col-xl-4 mb-3">
+                                <div class="emergency-contact">
+                                    <div class="contact-icon text-danger"><i class="fas fa-shield-alt"></i></div>
+                                    <h5>Police</h5>
+                                    <p class="contact-number">Helpline: <strong>100</strong></p>
+                                    <p class="contact-description">Connects you to police support for threats, harassment, stalking, assault, or unsafe situations.</p>
+                                    <p class="contact-use">Best for: Immediate law enforcement help and rapid local response.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-xl-4 mb-3">
+                                <div class="emergency-contact">
+                                    <div class="contact-icon text-primary"><i class="fas fa-ambulance"></i></div>
+                                    <h5>Ambulance</h5>
+                                    <p class="contact-number">Helpline: <strong>108</strong></p>
+                                    <p class="contact-description">Used for urgent medical emergencies such as injuries, fainting, severe pain, or accidents.</p>
+                                    <p class="contact-use">Best for: Fast medical transport and emergency health assistance.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-xl-4 mb-3">
+                                <div class="emergency-contact">
+                                    <div class="contact-icon text-success"><i class="fas fa-female"></i></div>
+                                    <h5>Women Helpline</h5>
+                                    <p class="contact-number">Helpline: <strong>181 / 1091</strong></p>
+                                    <p class="contact-description">Supports women facing violence, abuse, intimidation, or needing guidance and coordinated assistance.</p>
+                                    <p class="contact-use">Best for: Safety support, counselling, referrals, and women-focused emergency help.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-xl-4 mb-3">
+                                <div class="emergency-contact">
+                                    <div class="contact-icon text-warning"><i class="fas fa-phone-volume"></i></div>
+                                    <h5>Emergency Response</h5>
+                                    <p class="contact-number">Helpline: <strong>112</strong></p>
+                                    <p class="contact-description">A single emergency number that can route urgent requests for police, medical, fire, and rescue support.</p>
+                                    <p class="contact-use">Best for: One-number emergency help when you need the fastest coordination.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-xl-4 mb-3">
+                                <div class="emergency-contact">
+                                    <div class="contact-icon" style="color:#9b2fae;"><i class="fas fa-user-shield"></i></div>
+                                    <h5>Cyber Crime</h5>
+                                    <p class="contact-number">Helpline: <strong>1930</strong></p>
+                                    <p class="contact-description">For online fraud, scam payments, suspicious account activity, blackmail, or digital safety complaints.</p>
+                                    <p class="contact-use">Best for: Reporting cyber fraud quickly to improve the chance of stopping losses.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-xl-4 mb-3">
+                                <div class="emergency-contact">
+                                    <div class="contact-icon" style="color:#ff7a00;"><i class="fas fa-child"></i></div>
+                                    <h5>Child Helpline</h5>
+                                    <p class="contact-number">Helpline: <strong>1098</strong></p>
+                                    <p class="contact-description">Provides support for children in danger, abuse, neglect, trafficking, or urgent shelter needs.</p>
+                                    <p class="contact-use">Best for: Immediate intervention and protection for children at risk.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="dashboard-card">
+                    <div class="card-header-custom">
+                        <h4><i class="fas fa-chart-bar me-2"></i> Safety Stats</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="stats-card mb-3">
+                            <div class="stat-number" id="sosCount">0</div>
+                            <div class="stat-label">SOS Triggers</div>
+                        </div>
+                        <div class="stats-card mb-3">
+                            <div class="stat-number" id="locationShares">0</div>
+                            <div class="stat-label">Location Shares</div>
+                        </div>
+                        <div class="stats-card mb-3">
+                            <div class="stat-number" id="timerStatus">Off</div>
+                            <div class="stat-label">Check-In Timer</div>
+                        </div>
+                        <div class="stats-card mb-3">
+                            <div class="stat-number" id="journeyStatus">Off</div>
+                            <div class="stat-label">Journey Sharing</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="locationModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content location-modal">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-location-arrow me-2"></i>Your Current Location</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted">Select and Copy the Location:</p>
+                    <div class="location-text" id="locationText" onclick="copyTextFromElement('locationText')">
+                        Loading location...
+                        <span class="copy-indicator"><i class="fas fa-check"></i> Copied!</span>
+                    </div>
+                    <div class="mt-3">
+                        <strong>Google Maps Link:</strong>
+                        <div class="location-text" id="mapsLink" onclick="copyTextFromElement('mapsLink')">
+                            Loading maps link...
+                            <span class="copy-indicator"><i class="fas fa-check"></i> Copied!</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="checkInModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-hourglass-half me-2"></i>Start Check-In Timer</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="checkInMinutes" class="form-label">Minutes until you should check in</label>
+                        <select id="checkInMinutes" class="form-select">
+                            <option value="5">5 minutes</option>
+                            <option value="10">10 minutes</option>
+                            <option value="15" selected>15 minutes</option>
+                            <option value="30">30 minutes</option>
+                            <option value="45">45 minutes</option>
+                            <option value="60">60 minutes</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="checkInNote" class="form-label">Destination or note</label>
+                        <input id="checkInNote" class="form-control" placeholder="Going from office to home">
+                    </div>
+                    <div class="alert alert-warning mb-0">
+                        If you do not tap <strong>I'm Safe</strong> before the timer ends, ARAN will notify your trusted contacts.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger" onclick="startCheckInTimer()">Start Timer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade fake-call-screen" id="fakeCallModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="incoming-call">
+                    <div>
+                        <div class="small text-uppercase opacity-75 mb-3">Incoming call</div>
+                        <div class="caller-avatar"><i class="fas fa-user-shield"></i></div>
+                        <h2 class="h3 mb-1" id="callerName">Aunt Priya</h2>
+                        <div class="opacity-75">Mobile</div>
+                        <div class="mt-4 small opacity-75">Use this as a quick social exit or leave the screen safely.</div>
+                    </div>
+                    <div>
+                        <div class="call-actions">
+                            <button class="call-btn btn-decline" onclick="endFakeCall()"><i class="fas fa-phone-slash"></i></button>
+                            <button class="call-btn btn-answer" onclick="answerFakeCall()"><i class="fas fa-phone"></i></button>
+                        </div>
+                        <div class="mt-3 small opacity-75">Decline to close. Answer to open a neutral notes page.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="journeyModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-person-walking me-2"></i>Start Journey Sharing</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="journeyDestination" class="form-label">Destination</label>
+                        <input id="journeyDestination" class="form-control" placeholder="Going to Karur Bus Stand">
+                    </div>
+                    <div class="mb-3">
+                        <label for="journeyMinutes" class="form-label">Expected arrival time</label>
+                        <select id="journeyMinutes" class="form-select">
+                            <option value="15">15 minutes</option>
+                            <option value="30" selected>30 minutes</option>
+                            <option value="45">45 minutes</option>
+                            <option value="60">60 minutes</option>
+                            <option value="90">90 minutes</option>
+                            <option value="120">120 minutes</option>
+                        </select>
+                    </div>
+                    <div class="alert alert-info mb-0">
+                        ARAN will send a WhatsApp journey-started message now, and a follow-up alert if you do not tap <strong>Reached Safely</strong> before the timer ends.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger" onclick="startJourneySharing()">Start Journey</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="dangerCountdownModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-triangle-exclamation text-danger me-2"></i>Danger Countdown</h5>
+                </div>
+                <div class="modal-body text-center">
+                    <p class="text-muted mb-2" id="dangerCountdownReason">Emergency alert will be sent unless you cancel.</p>
+                    <div class="display-3 fw-bold text-danger" id="dangerCountdownValue">5</div>
+                    <div class="small text-muted">Cancel now if this was triggered by mistake.</div>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-outline-secondary" onclick="cancelDangerCountdown()">Cancel Alert</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="voiceEvidenceModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-microphone-lines me-2"></i>Voice Evidence</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <div class="small text-muted mb-2">Record a short emergency note. The latest recording will be attached to future alerts.</div>
+                        <div id="recordingState" class="small text-danger d-none"><span class="recording-dot"></span>Recording in progress</div>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button class="btn btn-danger" id="recordVoiceBtn" onclick="toggleVoiceRecording()">Start Recording</button>
+                        <button class="btn btn-outline-secondary" id="playVoiceBtn" onclick="playVoicePreview()" disabled>Play Preview</button>
+                        <button class="btn btn-outline-primary" id="uploadVoiceBtn" onclick="uploadVoiceEvidence()" disabled>Save Evidence</button>
+                    </div>
+                    <audio id="voicePreview" class="w-100 mt-3 d-none" controls></audio>
+                    <div class="mt-3 small" id="voiceEvidenceStatus">No recording saved yet.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="checklistModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-notes-medical me-2"></i>Emergency Checklist Card</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="bloodGroupInput" class="form-label">Blood Group</label>
+                            <input id="bloodGroupInput" class="form-control" placeholder="O+">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Home Address</label>
+                            <div class="form-control bg-light" id="checklistHomeAddress">Not set yet</div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="allergiesInput" class="form-label">Allergies</label>
+                        <input id="allergiesInput" class="form-control" placeholder="Penicillin, peanuts">
+                    </div>
+                    <div class="mb-3">
+                        <label for="medicalNotesInput" class="form-label">Medical Notes</label>
+                        <textarea id="medicalNotesInput" class="form-control" rows="3" placeholder="Asthma inhaler in bag, emergency medication details..."></textarea>
+                    </div>
+                    <div class="feature-chip mb-3">
+                        <div class="fw-semibold mb-2">Trusted Contacts</div>
+                        <div id="checklistContacts">Loading contacts...</div>
+                    </div>
+                    <div class="feature-chip">
+                        <div class="fw-semibold mb-2">Latest Voice Evidence</div>
+                        <div id="checklistVoiceEvidence" class="small text-muted">No voice evidence saved yet.</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-danger" onclick="saveChecklist()">Save Checklist</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="alertStatusModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-user-check me-2"></i>Trusted Contact Live Status</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="feature-chip mb-3">
+                        <div class="fw-semibold" id="latestAlertHeading">No alert has been sent yet.</div>
+                        <div class="small text-muted" id="latestAlertMeta">The next SOS or timed alert will appear here.</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="feature-chip">
+                                <div class="fw-semibold mb-2">Delivered</div>
+                                <div id="alertSentSummary" class="small text-muted mb-2">0 contacts</div>
+                                <div id="alertSentList" class="status-list small text-muted">No successful deliveries yet.</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="feature-chip">
+                                <div class="fw-semibold mb-2">Failed</div>
+                                <div id="alertFailedSummary" class="small text-muted mb-2">0 contacts</div>
+                                <div id="alertFailedList" class="status-list small text-muted">No failures logged.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let checkInDeadlineMs = null;
+        let checkInInterval = null;
+        let timeoutTriggered = false;
+        let journeyDeadlineMs = null;
+        let journeyInterval = null;
+        let journeyTimeoutTriggered = false;
+        let fakeCallModal = null;
+        let fakeCallAudio = null;
+        let dangerCountdownModal = null;
+        let dangerCountdownInterval = null;
+        let dangerCountdownRemaining = 5;
+        let mediaRecorder = null;
+        let voiceChunks = [];
+        let voiceBlob = null;
+        let shakeSOSActive = false;
+        let lastShakeAt = 0;
+        let latestProfile = null;
+
+        document.addEventListener('DOMContentLoaded', function () {
+            fakeCallModal = new bootstrap.Modal(document.getElementById('fakeCallModal'));
+            dangerCountdownModal = new bootstrap.Modal(document.getElementById('dangerCountdownModal'));
+
+            loadDashboardData();
+
+            loadCheckInStatus();
+            loadJourneyStatus();
+            setInterval(loadCheckInStatus, 15000);
+            setInterval(loadJourneyStatus, 15000);
+        });
+
+        function triggerSOS() {
+            startDangerCountdown('Emergency alert will be sent unless you cancel.');
+        }
+
+        function loadDashboardData() {
+            fetch('/api/get_user_profile')
+                .then(response => response.json())
+                .then(profileData => {
+                    latestProfile = profileData;
+                    document.getElementById('userName').textContent = profileData.name;
+                    document.getElementById('sosCount').textContent = profileData.sos_count;
+                    document.getElementById('locationShares').textContent = profileData.location_share_count;
+                    if (document.getElementById('journeyStatus')) {
+                        document.getElementById('journeyStatus').textContent = profileData.journey_active ? 'On' : 'Off';
+                    }
+                    renderChecklistData(profileData);
+                    renderAlertStatus(profileData);
+                    renderVoiceEvidence(profileData);
+                });
+        }
+
+        function refreshProfileStats() {
+            loadDashboardData();
+        }
+
+        function startDangerCountdown(reasonText) {
+            cancelDangerCountdown(false);
+            dangerCountdownRemaining = 5;
+            document.getElementById('dangerCountdownReason').textContent = reasonText;
+            document.getElementById('dangerCountdownValue').textContent = dangerCountdownRemaining;
+            dangerCountdownModal.show();
+
+            dangerCountdownInterval = setInterval(() => {
+                dangerCountdownRemaining -= 1;
+                document.getElementById('dangerCountdownValue').textContent = Math.max(0, dangerCountdownRemaining);
+
+                if (dangerCountdownRemaining <= 0) {
+                    cancelDangerCountdown(false);
+                    dangerCountdownModal.hide();
+                    executeSOS();
+                }
+            }, 1000);
+        }
+
+        function cancelDangerCountdown(hideModal = true) {
+            if (dangerCountdownInterval) {
+                clearInterval(dangerCountdownInterval);
+                dangerCountdownInterval = null;
+            }
+
+            if (hideModal && dangerCountdownModal) {
+                dangerCountdownModal.hide();
+            }
+        }
+
+        function executeSOS() {
+            const sendSOS = (payload = {}) => {
+                fetch('/api/trigger_sos', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                })
+                    .then(response => response.json())
+                    .then((data) => {
+                        refreshProfileStats();
+                        if (data.status !== 'success') {
+                            throw new Error(data.message || 'Failed to send emergency alert.');
+                        }
+
+                        const alertMessage = data.result && data.result.location_available
+                            ? 'EMERGENCY ALERT SENT!\n\nHelp is on the way.\nYour live location has been shared with all emergency contacts.'
+                            : 'EMERGENCY ALERT SENT!\n\nHelp is on the way.\nLive location was unavailable, so the alert was sent without GPS coordinates.';
+                        alert(alertMessage);
+                    })
+                    .catch((error) => {
+                        alert(`Emergency alert failed.\n\n${error.message}`);
+                    })
+                    .finally(() => {
+                        playAlarm();
+                    });
+            };
+
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    position => sendSOS({
+                        lat: position.coords.latitude,
+                        lng: position.coords.longitude
+                    }),
+                    () => sendSOS({})
+                );
+            } else {
+                sendSOS({});
+            }
+        }
+
+        function playAlarm() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                oscillator.frequency.value = 800;
+                oscillator.type = 'sine';
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 3);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 3);
+            } catch (error) {
+                console.log('Audio not supported');
+            }
+        }
+
+        function shareLocation() {
+            if (!navigator.geolocation) {
+                alert('Location sharing is not supported by your browser.');
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(function (position) {
+                const lat = position.coords.latitude.toFixed(6);
+                const lng = position.coords.longitude.toFixed(6);
+                const mapUrl = `https://maps.google.com/?q=${lat},${lng}`;
+                document.getElementById('locationText').childNodes[0].nodeValue = `Latitude: ${lat}, Longitude: ${lng}`;
+                document.getElementById('mapsLink').childNodes[0].nodeValue = mapUrl;
+
+                fetch('/api/increment_location_share', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                }).then(() => refreshProfileStats());
+
+                new bootstrap.Modal(document.getElementById('locationModal')).show();
+            }, function () {
+                alert('Could not get your location. Please enable location services.');
+            });
+        }
+
+        function copyTextFromElement(elementId) {
+            const element = document.getElementById(elementId);
+            const text = element.childNodes[0].nodeValue.trim();
+
+            navigator.clipboard.writeText(text)
+                .then(() => {
+                    element.classList.add('copied');
+                    setTimeout(() => element.classList.remove('copied'), 1400);
+                })
+                .catch(() => alert('Could not copy automatically. Please copy manually.'));
+        }
+
+        function safetyTips() {
+            alert('Important Safety Tips:\n\n- Always share your live location with trusted contacts\n- Use well-lit and populated routes\n- Keep emergency numbers handy\n- Trust your instincts\n- Avoid isolated areas at night\n- Keep your phone charged');
+        }
+
+        function openCheckInModal() {
+            new bootstrap.Modal(document.getElementById('checkInModal')).show();
+        }
+
+        function openJourneyModal() {
+            new bootstrap.Modal(document.getElementById('journeyModal')).show();
+        }
+
+        function toggleShakeSOS() {
+            if (shakeSOSActive) {
+                shakeSOSActive = false;
+                document.getElementById('shakeStatusLabel').textContent = 'Enable motion trigger';
+                alert('Shake to SOS disabled.');
+                return;
+            }
+
+            const enableMotion = () => {
+                shakeSOSActive = true;
+                document.getElementById('shakeStatusLabel').textContent = 'Shake trigger ON';
+                alert('Shake to SOS enabled. A strong shake will start the danger countdown.');
+            };
+
+            if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+                DeviceMotionEvent.requestPermission()
+                    .then(state => {
+                        if (state === 'granted') {
+                            enableMotion();
+                        } else {
+                            alert('Motion permission was denied.');
+                        }
+                    })
+                    .catch(() => alert('Could not enable motion access on this device.'));
+            } else {
+                enableMotion();
+            }
+        }
+
+        window.addEventListener('devicemotion', function (event) {
+            if (!shakeSOSActive || !event.accelerationIncludingGravity) {
+                return;
+            }
+
+            const { x = 0, y = 0, z = 0 } = event.accelerationIncludingGravity;
+            const magnitude = Math.sqrt(x * x + y * y + z * z);
+            const now = Date.now();
+
+            if (magnitude > 24 && now - lastShakeAt > 5000) {
+                lastShakeAt = now;
+                startDangerCountdown('Shake detected. SOS alert will be sent unless you cancel.');
+            }
+        });
+
+        function startCheckInTimer() {
+            const minutes = parseInt(document.getElementById('checkInMinutes').value, 10);
+            const note = document.getElementById('checkInNote').value.trim();
+
+            fetch('/api/start_check_in_timer', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ minutes, note })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status !== 'success') {
+                        throw new Error(data.message || 'Unable to start timer.');
+                    }
+
+                    bootstrap.Modal.getInstance(document.getElementById('checkInModal')).hide();
+                    document.getElementById('checkInNote').value = '';
+                    timeoutTriggered = false;
+                    applyCheckInState({
+                        active: true,
+                        deadline: data.deadline,
+                        note: data.note
+                    });
+                    alert('Check-in timer started. ARAN will remind you to confirm safety.');
+                })
+                .catch(error => alert(error.message || 'Could not start check-in timer.'));
+        }
+
+        function loadCheckInStatus() {
+            fetch('/api/check_in_status')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        applyCheckInState(data);
+                    }
+                })
+                .catch(error => console.error('Check-in status error:', error));
+        }
+
+        function applyCheckInState(data) {
+            const banner = document.getElementById('checkinBanner');
+            const timerStatus = document.getElementById('timerStatus');
+            const noteText = document.getElementById('checkinNoteText');
+
+            if (data.active && data.deadline) {
+                banner.classList.add('active');
+                timerStatus.textContent = 'On';
+                noteText.textContent = data.note ? `Destination: ${data.note}` : 'You asked ARAN to watch your check-in.';
+                checkInDeadlineMs = new Date(data.deadline + 'Z').getTime();
+                startCountdown();
+            } else {
+                banner.classList.remove('active');
+                timerStatus.textContent = 'Off';
+                checkInDeadlineMs = null;
+                timeoutTriggered = false;
+                if (checkInInterval) {
+                    clearInterval(checkInInterval);
+                    checkInInterval = null;
+                }
+                document.getElementById('checkinCountdown').textContent = '00:00';
+            }
+        }
+
+        function startCountdown() {
+            if (checkInInterval) {
+                clearInterval(checkInInterval);
+            }
+
+            updateCountdown();
+            checkInInterval = setInterval(updateCountdown, 1000);
+        }
+
+        function updateCountdown() {
+            if (!checkInDeadlineMs) {
+                return;
+            }
+
+            const remainingMs = checkInDeadlineMs - Date.now();
+            const remainingSeconds = Math.max(0, Math.floor(remainingMs / 1000));
+            const minutes = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
+            const seconds = String(remainingSeconds % 60).padStart(2, '0');
+            document.getElementById('checkinCountdown').textContent = `${minutes}:${seconds}`;
+
+            if (remainingSeconds === 0 && !timeoutTriggered) {
+                timeoutTriggered = true;
+                handleCheckInTimeout();
+            }
+        }
+
+        function confirmCheckIn() {
+            fetch('/api/confirm_check_in', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status !== 'success') {
+                        throw new Error(data.message || 'Could not confirm safety.');
+                    }
+
+                    applyCheckInState({ active: false });
+                    alert('Check-in completed. Glad you are safe.');
+                })
+                .catch(error => alert(error.message || 'Could not confirm check-in.'));
+        }
+
+        function handleCheckInTimeout() {
+            fetch('/api/check_in_timeout', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        applyCheckInState({ active: false });
+                        alert('Check-in missed. Trusted contacts have been alerted.');
+                    } else if (data.status === 'pending') {
+                        timeoutTriggered = false;
+                        loadCheckInStatus();
+                    } else {
+                        timeoutTriggered = false;
+                        alert(data.message || 'Could not send missed check-in alerts.');
+                    }
+                })
+                .catch(() => {
+                    timeoutTriggered = false;
+                    alert('Check-in timer expired. Please verify whether alerts were sent.');
+                });
+        }
+
+        function startJourneySharing() {
+            const destination = document.getElementById('journeyDestination').value.trim();
+            const minutes = parseInt(document.getElementById('journeyMinutes').value, 10);
+
+            if (!destination) {
+                alert('Please enter a destination for this journey.');
+                return;
+            }
+
+            const submitJourney = (coords = {}) => {
+                fetch('/api/start_journey_sharing', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        destination,
+                        minutes,
+                        lat: coords.lat,
+                        lng: coords.lng
+                    })
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status !== 'success') {
+                            throw new Error(data.message || 'Could not start journey sharing.');
+                        }
+
+                        bootstrap.Modal.getInstance(document.getElementById('journeyModal')).hide();
+                        document.getElementById('journeyDestination').value = '';
+                        journeyTimeoutTriggered = false;
+                        applyJourneyState({
+                            active: true,
+                            destination: data.destination,
+                            deadline: data.deadline
+                        });
+                        alert('Journey sharing started. Trusted contacts have been notified.');
+                    })
+                    .catch(error => alert(error.message || 'Could not start journey sharing.'));
+            };
+
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    position => submitJourney({
+                        lat: position.coords.latitude,
+                        lng: position.coords.longitude
+                    }),
+                    () => submitJourney({})
+                );
+            } else {
+                submitJourney({});
+            }
+        }
+
+        function loadJourneyStatus() {
+            fetch('/api/journey_status')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        applyJourneyState(data);
+                    }
+                })
+                .catch(error => console.error('Journey status error:', error));
+        }
+
+        function applyJourneyState(data) {
+            const banner = document.getElementById('journeyBanner');
+            const journeyStatus = document.getElementById('journeyStatus');
+            const destinationText = document.getElementById('journeyDestinationText');
+
+            if (data.active && data.deadline) {
+                banner.classList.add('active');
+                journeyStatus.textContent = 'On';
+                destinationText.textContent = data.destination
+                    ? `Destination: ${data.destination}`
+                    : 'Trusted contacts are watching this journey.';
+                journeyDeadlineMs = new Date(data.deadline + 'Z').getTime();
+                startJourneyCountdown();
+            } else {
+                banner.classList.remove('active');
+                journeyStatus.textContent = 'Off';
+                journeyDeadlineMs = null;
+                journeyTimeoutTriggered = false;
+                if (journeyInterval) {
+                    clearInterval(journeyInterval);
+                    journeyInterval = null;
+                }
+                document.getElementById('journeyCountdown').textContent = '00:00';
+            }
+        }
+
+        function startJourneyCountdown() {
+            if (journeyInterval) {
+                clearInterval(journeyInterval);
+            }
+
+            updateJourneyCountdown();
+            journeyInterval = setInterval(updateJourneyCountdown, 1000);
+        }
+
+        function updateJourneyCountdown() {
+            if (!journeyDeadlineMs) {
+                return;
+            }
+
+            const remainingMs = journeyDeadlineMs - Date.now();
+            const remainingSeconds = Math.max(0, Math.floor(remainingMs / 1000));
+            const minutes = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
+            const seconds = String(remainingSeconds % 60).padStart(2, '0');
+            document.getElementById('journeyCountdown').textContent = `${minutes}:${seconds}`;
+
+            if (remainingSeconds === 0 && !journeyTimeoutTriggered) {
+                journeyTimeoutTriggered = true;
+                handleJourneyTimeout();
+            }
+        }
+
+        function completeJourney() {
+            fetch('/api/complete_journey', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status !== 'success') {
+                        throw new Error(data.message || 'Could not mark journey complete.');
+                    }
+
+                    applyJourneyState({ active: false });
+                    alert('Journey marked complete. Glad you arrived safely.');
+                })
+                .catch(error => alert(error.message || 'Could not complete journey.'));
+        }
+
+        function handleJourneyTimeout() {
+            const sendTimeout = (coords = {}) => {
+                fetch('/api/journey_timeout', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        lat: coords.lat,
+                        lng: coords.lng
+                    })
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'success') {
+                            applyJourneyState({ active: false });
+                            alert('Journey time expired. Trusted contacts have been alerted.');
+                        } else if (data.status === 'pending') {
+                            journeyTimeoutTriggered = false;
+                            loadJourneyStatus();
+                        } else {
+                            journeyTimeoutTriggered = false;
+                            alert(data.message || 'Could not send journey timeout alerts.');
+                        }
+                    })
+                    .catch(() => {
+                        journeyTimeoutTriggered = false;
+                        alert('Journey time expired. Please verify whether alerts were sent.');
+                    });
+            };
+
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    position => sendTimeout({
+                        lat: position.coords.latitude,
+                        lng: position.coords.longitude
+                    }),
+                    () => sendTimeout({})
+                );
+            } else {
+                sendTimeout({});
+            }
+        }
+
+        function openVoiceEvidenceModal() {
+            renderVoiceEvidence(latestProfile);
+            new bootstrap.Modal(document.getElementById('voiceEvidenceModal')).show();
+        }
+
+        function toggleVoiceRecording() {
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.stop();
+                return;
+            }
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                alert('Voice recording is not supported in this browser.');
+                return;
+            }
+
+            navigator.mediaDevices.getUserMedia({ audio: true })
+                .then(stream => {
+                    voiceChunks = [];
+                    mediaRecorder = new MediaRecorder(stream);
+                    mediaRecorder.ondataavailable = event => {
+                        if (event.data.size > 0) {
+                            voiceChunks.push(event.data);
+                        }
+                    };
+                    mediaRecorder.onstop = () => {
+                        voiceBlob = new Blob(voiceChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+                        const preview = document.getElementById('voicePreview');
+                        preview.src = URL.createObjectURL(voiceBlob);
+                        preview.classList.remove('d-none');
+                        document.getElementById('uploadVoiceBtn').disabled = false;
+                        document.getElementById('playVoiceBtn').disabled = false;
+                        document.getElementById('recordVoiceBtn').textContent = 'Start Recording';
+                        document.getElementById('recordingState').classList.add('d-none');
+                        stream.getTracks().forEach(track => track.stop());
+                    };
+
+                    mediaRecorder.start();
+                    document.getElementById('recordVoiceBtn').textContent = 'Stop Recording';
+                    document.getElementById('recordingState').classList.remove('d-none');
+                })
+                .catch(() => alert('Microphone access is required to record voice evidence.'));
+        }
+
+        function playVoicePreview() {
+            const preview = document.getElementById('voicePreview');
+            if (preview.src) {
+                preview.play();
+            }
+        }
+
+        function uploadVoiceEvidence() {
+            if (!voiceBlob) {
+                alert('Record a voice note first.');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('audio', voiceBlob, 'voice-evidence.webm');
+
+            fetch('/api/upload_voice_evidence', {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status !== 'success') {
+                        throw new Error(data.message || 'Could not save voice evidence.');
+                    }
+
+                    document.getElementById('voiceEvidenceStatus').innerHTML = `Saved successfully. <a href="${data.voice_note_url}" target="_blank">Open latest evidence</a>`;
+                    voiceBlob = null;
+                    document.getElementById('uploadVoiceBtn').disabled = true;
+                    refreshProfileStats();
+                })
+                .catch(error => alert(error.message || 'Could not upload voice evidence.'));
+        }
+
+        function renderVoiceEvidence(profileData) {
+            const status = document.getElementById('voiceEvidenceStatus');
+            if (!status) {
+                return;
+            }
+
+            if (profileData && profileData.latest_voice_note_url) {
+                status.innerHTML = `Latest evidence saved. <a href="${profileData.latest_voice_note_url}" target="_blank">Open audio file</a>`;
+            } else {
+                status.textContent = 'No recording saved yet.';
+            }
+        }
+
+        function openChecklistModal() {
+            loadChecklistData();
+            new bootstrap.Modal(document.getElementById('checklistModal')).show();
+        }
+
+        function loadChecklistData() {
+            Promise.all([
+                fetch('/api/get_user_profile').then(response => response.json()),
+                fetch('/api/get_emergency_contacts').then(response => response.json())
+            ])
+                .then(([profile, contacts]) => {
+                    latestProfile = profile;
+                    renderChecklistData(profile, contacts);
+                })
+                .catch(error => console.error('Checklist load error:', error));
+        }
+
+        function renderChecklistData(profileData, contacts) {
+            if (!profileData) {
+                return;
+            }
+
+            const blood = document.getElementById('bloodGroupInput');
+            const allergies = document.getElementById('allergiesInput');
+            const notes = document.getElementById('medicalNotesInput');
+            const home = document.getElementById('checklistHomeAddress');
+            const voice = document.getElementById('checklistVoiceEvidence');
+            const contactsWrap = document.getElementById('checklistContacts');
+
+            if (blood) blood.value = profileData.blood_group || '';
+            if (allergies) allergies.value = profileData.allergies || '';
+            if (notes) notes.value = profileData.medical_notes || '';
+            if (home) home.textContent = profileData.home_address || 'Not set yet';
+            if (voice) {
+                voice.innerHTML = profileData.latest_voice_note_url
+                    ? `<a href="${profileData.latest_voice_note_url}" target="_blank">Open latest voice evidence</a>`
+                    : 'No voice evidence saved yet.';
+            }
+
+            if (contactsWrap && Array.isArray(contacts)) {
+                contactsWrap.innerHTML = contacts.length
+                    ? contacts.map(contact => `<div class="small mb-2"><strong>${contact.name}</strong> • ${contact.relationship || 'Contact'} • ${contact.phone}</div>`).join('')
+                    : '<div class="small text-muted">No emergency contacts added yet.</div>';
+            }
+        }
+
+        function saveChecklist() {
+            fetch('/api/update_user_profile', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    blood_group: document.getElementById('bloodGroupInput').value.trim(),
+                    allergies: document.getElementById('allergiesInput').value.trim(),
+                    medical_notes: document.getElementById('medicalNotesInput').value.trim()
+                })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status !== 'success') {
+                        throw new Error(data.message || 'Could not save checklist.');
+                    }
+
+                    alert('Emergency checklist updated.');
+                    refreshProfileStats();
+                })
+                .catch(error => alert(error.message || 'Could not save checklist.'));
+        }
+
+        function openAlertStatusModal() {
+            loadDashboardData();
+            new bootstrap.Modal(document.getElementById('alertStatusModal')).show();
+        }
+
+        function renderAlertStatus(profileData) {
+            const heading = document.getElementById('latestAlertHeading');
+            const meta = document.getElementById('latestAlertMeta');
+            const sentSummary = document.getElementById('alertSentSummary');
+            const sentList = document.getElementById('alertSentList');
+            const failedSummary = document.getElementById('alertFailedSummary');
+            const failedList = document.getElementById('alertFailedList');
+            if (!heading || !meta || !sentSummary || !sentList || !failedSummary || !failedList) {
+                return;
+            }
+
+            if (!profileData || !profileData.latest_alert) {
+                heading.textContent = 'No alert has been sent yet.';
+                meta.textContent = 'The next SOS or timed alert will appear here.';
+                sentSummary.textContent = '0 contacts';
+                sentList.textContent = 'No successful deliveries yet.';
+                failedSummary.textContent = '0 contacts';
+                failedList.textContent = 'No failures logged.';
+                return;
+            }
+
+            const alertData = profileData.latest_alert;
+            heading.textContent = `${(profileData.latest_alert_type || 'alert').replace(/_/g, ' ')} updated`;
+            meta.textContent = profileData.latest_alert_time
+                ? `Last sent at ${new Date(profileData.latest_alert_time + 'Z').toLocaleString()}`
+                : 'Recent alert status';
+            sentSummary.textContent = `${alertData.sent_count || 0} contact(s)`;
+            failedSummary.textContent = `${alertData.failed_count || 0} contact(s)`;
+            sentList.innerHTML = alertData.sent_messages && alertData.sent_messages.length
+                ? alertData.sent_messages.map(item => `<div class="mb-2"><strong>${item.name}</strong><div class="text-muted">${item.phone}</div></div>`).join('')
+                : 'No successful deliveries yet.';
+            failedList.innerHTML = alertData.failed_messages && alertData.failed_messages.length
+                ? alertData.failed_messages.map(item => `<div class="mb-2"><strong>${item.name}</strong><div class="text-muted">${item.error}</div></div>`).join('')
+                : 'No failures logged.';
+        }
+
+        function showFakeCall() {
+            fakeCallModal.show();
+            playFakeRing();
+        }
+
+        function endFakeCall() {
+            stopFakeRing();
+            fakeCallModal.hide();
+        }
+
+        function answerFakeCall() {
+            stopFakeRing();
+            fakeCallModal.hide();
+            setTimeout(goToFocusMode, 250);
+        }
+
+        function goToFocusMode() {
+            window.location.href = "{{ url_for('focus_mode') }}";
+        }
+
+        function playFakeRing() {
+            stopFakeRing();
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                const context = new AudioContextClass();
+                fakeCallAudio = setInterval(() => {
+                    const oscillator = context.createOscillator();
+                    const gainNode = context.createGain();
+                    oscillator.connect(gainNode);
+                    gainNode.connect(context.destination);
+                    oscillator.frequency.value = 520;
+                    gainNode.gain.setValueAtTime(0.001, context.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.12, context.currentTime + 0.02);
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, context.currentTime + 0.45);
+                    oscillator.start(context.currentTime);
+                    oscillator.stop(context.currentTime + 0.45);
+                }, 900);
+            } catch (error) {
+                console.log('Fake ringtone unavailable');
+            }
+        }
+
+        function stopFakeRing() {
+            if (fakeCallAudio) {
+                clearInterval(fakeCallAudio);
+                fakeCallAudio = null;
+            }
+        }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
